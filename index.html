@@ -1319,9 +1319,9 @@ function zukanAdd(stg,key,i,type){
 const BEST_KEY="gi_best";
 const loadBest=()=>{ try{ return JSON.parse(localStorage.getItem(BEST_KEY))||{}; }catch(e){ return {}; } };
 function saveBest(mode,kind,followers,clear){
-  const all=loadBest(), cur=all[mode];
-  if(cur && (cur.clear>clear || (cur.clear===clear && cur.f>=followers))) return;
-  all[mode]={kind,f:Math.round(followers),clear:clear?1:0};
+  const all=loadBest(), cur=all[mode], c=clear?1:0, pc=cur&&cur.clear?1:0;   // 保存値(1/0)と真偽値の比較ずれで毎回上書きされていたのを修正
+  if(cur && (pc>c || (pc===c && cur.f>=followers))) return;
+  all[mode]={kind,f:Math.round(followers),clear:c};
   try{ localStorage.setItem(BEST_KEY,JSON.stringify(all)); }catch(e){}
 }
 
