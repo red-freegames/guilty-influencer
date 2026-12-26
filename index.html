@@ -386,9 +386,10 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .end2 h2{font-size:24px}
 /* ===== HOME：全画面 ===== */
 html:has(.home){overflow:hidden}
-.home{position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;display:flex;background:var(--card);color:var(--fg);padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.home{position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;background:var(--card);color:var(--fg);padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .home::before{content:"";position:fixed;inset:0 0 auto;height:6px;background:var(--grad)}
 .home-in{width:100%;max-width:440px;margin:auto}
+.home>*{flex:none}
 .home-hero{text-align:center}
 .home-hero img{width:132px;height:132px;margin:0 auto 10px;display:block;border-radius:50%;object-fit:cover;object-position:50% 30%;border:4px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box}
 .home-hero h1{font-size:clamp(17px,6.2vw,30px);font-weight:900;line-height:1.25}
@@ -2253,6 +2254,28 @@ function startGame(){
 $("postBtn").onclick=post;
 $("nextBtn").onclick=nextTurn;
 startGame();
+</script>
+
+<!-- AdSense Multiplex: タイトル画面下部のみ（タイトル固有マーカーがあるときだけ追加。プレイ中・結果画面では追加しない） -->
+<script>
+(function(){
+  var ad=document.createElement('div');
+  ad.style.cssText='width:100%;max-width:960px;margin:64px auto 0;padding:0 12px 48px;box-sizing:border-box';
+  ad.innerHTML='<ins id="rfgTitleAd" class="adsbygoogle" style="display:block" data-ad-format="autorelaxed" data-ad-client="ca-pub-9601375144116186" data-ad-slot="9046688608"></ins>';
+  var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';
+  s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9601375144116186';
+  document.head.appendChild(s);
+  var pushed=false;
+  function tryPush(){if(pushed||!ad.isConnected)return;var e=document.getElementById('rfgTitleAd');if(!e||!e.offsetWidth)return;pushed=true;try{(adsbygoogle=window.adsbygoogle||[]).push({});}catch(_){}}
+  function place(){
+    var marker=document.querySelector('#zukanBtn');
+    if(marker){var target=marker.closest('.home,.sheet');if(target&&ad.parentNode!==target)target.appendChild(ad);tryPush();}
+    else if(ad.isConnected)ad.remove();
+  }
+  new MutationObserver(place).observe(document.getElementById('modalRoot'),{childList:true,subtree:true});
+  window.addEventListener('resize',tryPush);
+  place();
+})();
 </script>
 </body>
 </html>
