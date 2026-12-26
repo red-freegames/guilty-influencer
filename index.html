@@ -401,6 +401,21 @@ html:has(.home){overflow:hidden}
   .home-hero img{width:240px;height:240px;margin-bottom:18px}
   .home .modes{margin-top:0}
 }
+/* HOME の背景：夕暮れの東京（昼夜テーマ共通） */
+.home{background:#1b1147;color:#fff;overflow-x:hidden}
+.home-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.home-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.home-bg i{position:absolute;bottom:-40px;font-style:normal;color:#ff8fb8;opacity:0;animation:likeUp 14s linear infinite}
+@keyframes likeUp{0%{transform:translate(0,0) rotate(-8deg);opacity:0}12%{opacity:.6}70%{opacity:.4}100%{transform:translate(30px,-105vh) rotate(14deg);opacity:0}}
+.home-hero img{border-color:#fff;background:none;box-shadow:0 0 0 4px rgba(255,143,184,.55),0 10px 44px rgba(255,120,170,.6)}
+.home-hero h1{color:#fff;text-shadow:0 2px 3px rgba(30,8,60,.75),0 0 22px rgba(255,90,160,.85)}
+.home-hero p{color:#fff;font-weight:700;text-shadow:0 1px 5px rgba(30,8,60,.95)}
+.home .mode,.home .btn-zukan,.home .more-link{box-shadow:0 6px 22px rgba(15,5,40,.4)}
+.home .mode.locked{opacity:1;filter:none;background:rgba(32,22,66,.86);border:1.5px solid rgba(255,255,255,.22)}
+.home .mode.locked img{filter:grayscale(1) blur(3px)}
+.home .more-link{border-color:transparent}
+.home .fb-link{width:fit-content;margin:10px auto 0;padding:8px 16px;border-radius:99px;color:#fff;background:rgba(20,10,48,.65)}
+@media (prefers-reduced-motion:reduce){.home-bg i{display:none}}
 /* ===== HOME：モード選択 ===== */
 .modes{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px}
 .mode{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:16px;text-align:left;color:#fff;transition:transform .1s;box-shadow:0 4px 14px rgba(0,0,0,.15)}
@@ -1806,10 +1821,39 @@ function bestLine(mode){
   const b=loadBest()[mode];
   return b?`🏆 最高記録：${CARDS[b.kind].icon} ${CARDS[b.kind].title}・${man(b.f)}`:"🏆 最高記録：まだなし";
 }
+// HOME の背景：街並みと窓明かりは固定シードで生成（毎回同じ景色）
+const HOME_BG=(()=>{
+  let r=7; const rnd=()=>(r=(r*16807)%2147483647)/2147483647, W=1200, H=800;
+  let stars=""; for(let i=0;i<90;i++) stars+=`<circle cx="${(rnd()*W).toFixed()}" cy="${(rnd()*360).toFixed()}" r="${(.5+rnd()*1.3).toFixed(1)}" opacity="${(.35+rnd()*.6).toFixed(2)}"/>`;
+  const row=(min,max,wMin,wMax,lit)=>{ let d="", w1="", w2="";
+    for(let x=-10;x<W;){ const w=Math.round(wMin+rnd()*(wMax-wMin)), h=Math.round(min+rnd()*(max-min)), y=H-h;
+      d+=`M${x} ${H}V${y}H${x+w}V${H}Z`; if(rnd()<.3) d+=`M${x+w/2-1} ${y}v-22h2v22Z`;
+      if(lit) for(let wy=y+10;wy<H-8;wy+=13) for(let wx=x+7;wx<x+w-9;wx+=11) if(rnd()<lit){ const q=`M${wx} ${wy}h5v6h-5Z`; if(rnd()<.75) w1+=q; else w2+=q; }
+      x+=w+(rnd()<.25?6:0); }
+    return {d,w1,w2}; };
+  const a=row(190,340,45,90,0), b=row(120,260,45,85,.3), c=row(50,150,55,110,.42);
+  let bokeh=""; const BC=["#ffd27a","#ff8fb8","#b79bff","#7fd6ff"];
+  for(let i=0;i<34;i++) bokeh+=`<circle cx="${(rnd()*W).toFixed()}" cy="${(600+rnd()*200).toFixed()}" r="${(6+rnd()*20).toFixed()}" fill="${BC[i%4]}" opacity="${(.1+rnd()*.22).toFixed(2)}"/>`;
+  const hearts=[[6,22,0],[18,14,5],[33,18,9],[52,13,2.5],[67,20,7],[81,15,11],[93,24,4]].map(([x,z,t])=>`<i style="left:${x}%;font-size:${z}px;animation-delay:${t}s">♥</i>`).join("");
+  return `<div class="home-bg" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">
+    <defs><linearGradient id="hbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1147"/><stop offset=".3" stop-color="#55268c"/><stop offset=".55" stop-color="#c23f8f"/><stop offset=".74" stop-color="#ff7f73"/><stop offset=".9" stop-color="#ffc27d"/></linearGradient>
+    <radialGradient id="hbGlow"><stop offset="0" stop-color="#ffe9c4" stop-opacity=".75"/><stop offset="1" stop-color="#ffb48a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hbTw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#hbSky)"/><g fill="#fff">${stars}</g>
+    <circle cx="735" cy="95" r="95" fill="url(#hbGlow)"/><circle cx="735" cy="95" r="27" fill="#fff4da"/>
+    <g fill="#ffd0dc" opacity=".22"><ellipse cx="250" cy="330" rx="260" ry="13"/><ellipse cx="420" cy="352" rx="190" ry="9"/><ellipse cx="930" cy="290" rx="280" ry="14"/><ellipse cx="800" cy="400" rx="230" ry="10"/></g>
+    <ellipse cx="600" cy="640" rx="620" ry="190" fill="url(#hbGlow)"/>
+    <path d="${a.d}" fill="#8c3f92" opacity=".75"/>
+    <g transform="translate(118 0)"><circle cx="470" cy="470" r="170" fill="url(#hbGlow)" opacity=".7"/>
+    <g stroke="url(#hbTw)" fill="none" stroke-width="5"><path d="M470.1 270V330M467 325Q462 560 405 790M473 325Q478 560 535 790"/><path stroke-width="2.5" d="M463 420L480 470L455 520L490 570L442 620L503 670L424 720M477 420L460 470L485 520L450 570L498 620L437 670L516 720"/></g>
+    <rect x="452" y="455" width="36" height="13" rx="3" fill="#fff0c2"/><rect x="436" y="570" width="68" height="17" rx="3" fill="#fff0c2"/></g>
+    <path d="${b.d}" fill="#4b2470"/><path d="${b.w1}" fill="#ffd98a" opacity=".8"/><path d="${b.w2}" fill="#ff9ccb" opacity=".8"/>
+    <path d="${c.d}" fill="#23123f"/><path d="${c.w1}" fill="#ffe2a0"/><path d="${c.w2}" fill="#9fdcff"/>${bokeh}</svg>${hearts}</div>`;
+})();
 function titleModal(){
   phase="title";
-  $("modalRoot").innerHTML=`<main class="home"><div class="home-in"><div class="home-hero"><img src="${AVATAR.early}" alt="欺流亭 ことみ">
-    <h1 class="gradtxt">ギルティー・インフルエンサー</h1>
+  $("modalRoot").innerHTML=`<main class="home">${HOME_BG}<div class="home-in"><div class="home-hero"><img src="${AVATAR.early}" alt="欺流亭 ことみ">
+    <h1>ギルティー・インフルエンサー</h1>
     <p>写真ガチャ × 投稿文4択の、SNS炎上シミュレーション</p></div>
     <div><div class="modes">${MODES.map(m=>{ const ok=isUnlocked(m.mode); return `<button class="mode ${m.cls}${ok?"":" locked"}" data-stg="${m.stg}" ${ok?"":"disabled"}>
       <img src="${AVATAR[m.face]}" alt=""><span class="mtxt"><small>${m.lbl}</small><b>${ok?m.name:"？？？"}</b><span>${ok?m.sub:"まだ遊べません"}</span><em>${ok?bestLine(m.mode):LOCK_HINT[m.mode]}</em></span></button>`; }).join("")}</div>
