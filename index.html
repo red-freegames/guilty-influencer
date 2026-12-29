@@ -1859,6 +1859,7 @@ function titleModal(){
       <img src="${AVATAR[m.face]}" alt=""><span class="mtxt"><small>${m.lbl}</small><b>${ok?m.name:"？？？"}</b><span>${ok?m.sub:"まだ遊べません"}</span><em>${ok?bestLine(m.mode):LOCK_HINT[m.mode]}</em></span></button>`; }).join("")}</div>
     <button class="btn-main btn-zukan" id="zukanBtn">📖 投稿図鑑</button>
     <a class="more-link" href="${SITE_URL}">🎮 他のゲームを見る</a>
+    <a class="more-link" href="https://x.com/red_freegames" target="_blank" rel="noopener">新作をXで受け取る</a>
     <a class="fb-link" href="${feedbackUrl()}" target="_blank" rel="noopener">💬 要望・バグ報告はこちら</a></div></div></main>`;
   $("zukanBtn").onclick=()=>zukanModal(1);
   document.querySelectorAll(".mode:not(.locked)").forEach(b=>b.onclick=()=>{
