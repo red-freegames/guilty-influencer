@@ -2071,7 +2071,7 @@ const firedWhy=()=>S.followers<GOAL2&&S.favor<FAVOR_CLEAR?"フォロワーも好
 const shareUrl=kind=>`${GAME_URL}s/${kind}.html`;
 const shareImg=kind=>`img/share-${kind}.jpg`;
 function tweetText(kind){
-  const C=CARDS[kind], tags="#ギルティーインフルエンサー #インディーゲーム";
+  const C=CARDS[kind], tags="#ギルティーインフルエンサー #REDFREEGAMES #インディーゲーム";
   if(C.stage===3){
     return C.clear
       ? `裏社会で半年成り上がり、フォロワー【${man(S.followers)}】で【${C.title}】になりました…💴 代わりに失ったもの${S.lost.length}個、本当の友達は残り${friendsLeft(S)}人（炎上${S.fireN}回・アンチ率${antiRate(S)}%）
